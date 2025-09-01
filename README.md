@@ -6,6 +6,16 @@ A Rust implementation of a Model Context Protocol (MCP) server that provides wea
 
 This MCP server exposes weather data tools that can be used by AI assistants like Claude Desktop. It provides access to current weather conditions, hourly forecasts, and geocoding services for any location on Earth.
 
+## Architecture
+
+This project follows a modular Rust architecture:
+
+- `src/main.rs` - Entry point
+- `src/server/` - Server implementation
+- `src/api/` - API clients (Open-Meteo)
+- `src/tools/` - Tool parameter definitions
+- `src/models/` - Data models for API responses
+
 ## Features
 
 - **Current Weather**: Get current weather conditions for a specific location
