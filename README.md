@@ -4,12 +4,13 @@ A Rust implementation of a Model Context Protocol (MCP) server that provides wea
 
 ## Overview
 
-This MCP server exposes weather data tools that can be used by AI assistants like Claude Desktop. It provides access to current weather conditions and hourly forecasts for any location on Earth using latitude and longitude coordinates.
+This MCP server exposes weather data tools that can be used by AI assistants like Claude Desktop. It provides access to current weather conditions, hourly forecasts, and geocoding services for any location on Earth.
 
 ## Features
 
 - **Current Weather**: Get current weather conditions for a specific location
 - **Hourly Forecast**: Get hourly weather forecasts for up to 168 hours (7 days)
+- **Geocoding**: Convert city names to GPS coordinates
 - **STDIO Transport**: Compatible with Claude Desktop and other MCP clients
 - **Structured Data**: Returns weather data in both text and structured JSON formats
 
@@ -49,6 +50,22 @@ Get hourly weather forecast for a specific location.
 }
 ```
 
+### `geocode_city`
+
+Convert a city name to GPS coordinates.
+
+**Parameters:**
+- `city` (string, required): Name of the city to geocode
+- `count` (integer, optional): Number of results to return (default: 1, min: 1, max: 10)
+
+**Example:**
+```json
+{
+  "city": "New York",
+  "count": 3
+}
+```
+
 ## Installation
 
 1. Clone this repository:
@@ -74,10 +91,11 @@ The server communicates over STDIO, making it compatible with Claude Desktop and
 Example prompts:
 - "What's the current weather in New York City?"
 - "Give me a 48-hour weather forecast for London."
+- "What are the GPS coordinates for Paris?"
 
 ## API Source
 
-This server uses the [Open-Meteo API](https://open-meteo.com/), which provides free access to weather data without requiring an API key for non-commercial use.
+This server uses the [Open-Meteo API](https://open-meteo.com/), which provides free access to weather data and geocoding services without requiring an API key for non-commercial use.
 
 ## License
 
