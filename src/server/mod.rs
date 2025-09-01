@@ -9,8 +9,10 @@ use rmcp::{
     ErrorData,
 };
 use serde_json;
+use chrono::{Local, Utc};
 use crate::{
     tools::params::{CurrentWeatherParams, HourlyForecastParams, GeocodingParams},
+    tools::time_params::TimeParams,
     api::open_meteo::OpenMeteoClient,
 };
 
@@ -89,6 +91,42 @@ impl WeatherServer {
         
         Ok(call_result)
     }
+
+    #[tool(description = "Get current system time and date to help understand time references like 'tomorrow'")]
+    async fn get_current_time(
+        &self,
+        Parameters(params): Parameters<TimeParams>
+    ) -> Result<CallToolResult, ErrorData> {
+        let utc = params.utc.unwrap_or(false);
+        
+        let (current_time, timezone_info) = if utc {
+            let now = Utc::now();
+            (
+                now.to_rfc3339(),
+                "UTC".to_string()
+            )
+        } else {
+            let now = Local::now();
+            (
+                now.to_rfc3339(),
+                "Local system timezone".to_string()
+            )
+        };
+
+        let time_info = serde_json::json!({
+            "current_time": current_time,
+            "timezone": timezone_info,
+            "timestamp": if utc { Utc::now().timestamp() } else { Local::now().timestamp() }
+        });
+
+        let result = serde_json::to_string_pretty(&time_info)
+            .map_err(|e| ErrorData::internal_error(format!("Failed to serialize result: {}", e), None))?;
+
+        let mut call_result = CallToolResult::success(vec![Content::text(result)]);
+        call_result.structured_content = Some(time_info);
+        
+        Ok(call_result)
+    }
 }
 
 // Implement the server handler
@@ -96,7 +134,7 @@ impl WeatherServer {
 impl ServerHandler for WeatherServer {
     fn get_info(&self) -> ServerInfo {
         ServerInfo {
-            instructions: Some("A weather service that provides current weather and forecasts using the Open-Meteo API. You can also convert city names to GPS coordinates.".into()),
+            instructions: Some("A weather service that provides current weather and forecasts using the Open-Meteo API. You can also convert city names to GPS coordinates. Use the get_current_time tool to understand time references like 'tomorrow'.".into()),
             capabilities: ServerCapabilities::builder().enable_tools().build(),
             ..Default::default()
         }

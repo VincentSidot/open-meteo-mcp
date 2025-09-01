@@ -21,6 +21,7 @@ This project follows a modular Rust architecture:
 - **Current Weather**: Get current weather conditions for a specific location
 - **Hourly Forecast**: Get hourly weather forecasts for up to 168 hours (7 days)
 - **Geocoding**: Convert city names to GPS coordinates
+- **Current Time**: Get current system time to help understand time references like "tomorrow"
 - **STDIO Transport**: Compatible with Claude Desktop and other MCP clients
 - **Structured Data**: Returns weather data in both text and structured JSON formats
 
@@ -76,6 +77,20 @@ Convert a city name to GPS coordinates.
 }
 ```
 
+### `get_current_time`
+
+Get current system time and date to help understand time references like "tomorrow".
+
+**Parameters:**
+- `utc` (boolean, optional): If true, returns time in UTC instead of local time (default: false)
+
+**Example:**
+```json
+{
+  "utc": true
+}
+```
+
 ## Installation
 
 1. Clone this repository:
@@ -102,6 +117,7 @@ Example prompts:
 - "What's the current weather in New York City?"
 - "Give me a 48-hour weather forecast for London."
 - "What are the GPS coordinates for Paris?"
+- "What time is it? I need to know if it's tomorrow yet."
 
 ## API Source
 

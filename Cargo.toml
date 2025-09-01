@@ -10,3 +10,8 @@ async-trait = "0.1"
 serde_json = "1.0"
 reqwest = { version = "0.12.23", features = ["json"] }
 serde = { version = "1.0", features = ["derive"] }
+chrono = { version = "0.4", features = ["serde"] }
+
+[[example]]
+name = "serde_example"
+path = "src/examples/serde_example.rs"
