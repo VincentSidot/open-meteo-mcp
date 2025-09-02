@@ -20,7 +20,10 @@ This project follows a modular Rust architecture:
 
 - **Current Weather**: Get current weather conditions for a specific location
 - **Hourly Forecast**: Get hourly weather forecasts for up to 168 hours (7 days)
-- **Geocoding**: Convert city names to GPS coordinates
+- **Daily Forecast**: Get daily weather forecasts for up to 14 days
+- **Air Quality**: Get air quality data for a specific location
+- **Weather History**: Get historical weather data for a specific date range
+- **Geocoding**: Convert city names to GPS coordinates with country code filtering
 - **Current Time**: Get current system time to help understand time references like "tomorrow"
 - **STDIO Transport**: Compatible with Claude Desktop and other MCP clients
 - **Structured Data**: Returns weather data in both text and structured JSON formats
@@ -68,12 +71,21 @@ Convert a city name to GPS coordinates.
 **Parameters:**
 - `city` (string, required): Name of the city to geocode
 - `count` (integer, optional): Number of results to return (default: 1, min: 1, max: 10)
+- `country_code` (string, optional): ISO-3166-1 alpha2 country code to filter results (e.g. "US" for United States, "DE" for Germany)
 
 **Example:**
 ```json
 {
   "city": "New York",
   "count": 3
+}
+```
+
+With country code filtering:
+```json
+{
+  "city": "Berlin",
+  "country_code": "US"
 }
 ```
 
@@ -88,6 +100,62 @@ Get current system time and date to help understand time references like "tomorr
 ```json
 {
   "utc": true
+}
+```
+
+### `get_daily_forecast`
+
+Get daily weather forecast for a specific location.
+
+**Parameters:**
+- `latitude` (number, required): Latitude in decimal degrees
+- `longitude` (number, required): Longitude in decimal degrees
+- `days` (integer, optional): Number of days to forecast (default: 7, min: 1, max: 14)
+
+**Example:**
+```json
+{
+  "latitude": 40.7128,
+  "longitude": -74.0060,
+  "days": 7
+}
+```
+
+### `get_air_quality`
+
+Get air quality data for a specific location.
+
+**Parameters:**
+- `latitude` (number, required): Latitude in decimal degrees
+- `longitude` (number, required): Longitude in decimal degrees
+- `hours` (integer, optional): Number of hours of air quality data (default: 24, min: 1, max: 168)
+
+**Example:**
+```json
+{
+  "latitude": 40.7128,
+  "longitude": -74.0060,
+  "hours": 48
+}
+```
+
+### `get_weather_history`
+
+Get historical weather data for a specific date range.
+
+**Parameters:**
+- `latitude` (number, required): Latitude in decimal degrees
+- `longitude` (number, required): Longitude in decimal degrees
+- `start_date` (string, required): Start date in YYYY-MM-DD format
+- `end_date` (string, required): End date in YYYY-MM-DD format
+
+**Example:**
+```json
+{
+  "latitude": 40.7128,
+  "longitude": -74.0060,
+  "start_date": "2023-01-01",
+  "end_date": "2023-01-07"
 }
 ```
 
@@ -116,8 +184,13 @@ The server communicates over STDIO, making it compatible with Claude Desktop and
 Example prompts:
 - "What's the current weather in New York City?"
 - "Give me a 48-hour weather forecast for London."
+- "What's the 7-day weather forecast for Tokyo?"
+- "What's the air quality like in Los Angeles today?"
+- "What was the weather like in Paris last week?"
 - "What are the GPS coordinates for Paris?"
+- "Find Berlin in the United States."
 - "What time is it? I need to know if it's tomorrow yet."
+- "I have to be at work by 9 a.m., and my commute takes 30 minutes. What is the best time to leave home in order to avoid rain?"
 
 ## API Source
 
