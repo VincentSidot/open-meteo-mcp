@@ -12,6 +12,7 @@ use serde_json;
 use chrono::{Local, Utc};
 use crate::{
     tools::params::{CurrentWeatherParams, HourlyForecastParams, GeocodingParams},
+    tools::extended_params::{DailyForecastParams, AirQualityParams, WeatherHistoryParams},
     tools::time_params::TimeParams,
     api::open_meteo::OpenMeteoClient,
 };
@@ -78,9 +79,15 @@ impl WeatherServer {
         Parameters(params): Parameters<GeocodingParams>
     ) -> Result<CallToolResult, ErrorData> {
         let city = &params.city;
-        let count = params.count.unwrap_or(1).min(10); // Default to 1, max 10
+        // Use a higher default count when a country code is specified to ensure we get results
+        let count = match (&params.country_code, params.count) {
+            (Some(_), None) => 5, // Default to 5 when country code is specified but no count
+            (None, None) => 1,    // Default to 1 when neither country code nor count is specified
+            (_, Some(c)) => c.min(10), // Use specified count, max 10
+        };
+        let country_code = params.country_code.clone();
 
-        let geocoding_data = self.api_client.geocode_city(city, count).await?;
+        let geocoding_data = self.api_client.geocode_city(city, count, country_code).await?;
 
         let result = serde_json::to_string_pretty(&geocoding_data)
             .map_err(|e| ErrorData::internal_error(format!("Failed to serialize result: {}", e), None))?;
@@ -124,6 +131,70 @@ impl WeatherServer {
 
         let mut call_result = CallToolResult::success(vec![Content::text(result)]);
         call_result.structured_content = Some(time_info);
+        
+        Ok(call_result)
+    }
+
+    #[tool(description = "Get daily weather forecast for a specific location")]
+    async fn get_daily_forecast(
+        &self,
+        Parameters(params): Parameters<DailyForecastParams>
+    ) -> Result<CallToolResult, ErrorData> {
+        let latitude = params.latitude;
+        let longitude = params.longitude;
+        let days = params.days.unwrap_or(7); // Default to 7 days
+
+        let weather_data = self.api_client.get_extended_weather(latitude, longitude, days).await?;
+
+        let result = serde_json::to_string_pretty(&weather_data)
+            .map_err(|e| ErrorData::internal_error(format!("Failed to serialize result: {}", e), None))?;
+
+        let mut call_result = CallToolResult::success(vec![Content::text(result)]);
+        call_result.structured_content = Some(serde_json::to_value(&weather_data)
+            .map_err(|e| ErrorData::internal_error(format!("Failed to create structured content: {}", e), None))?);
+        
+        Ok(call_result)
+    }
+
+    #[tool(description = "Get air quality data for a specific location")]
+    async fn get_air_quality(
+        &self,
+        Parameters(params): Parameters<AirQualityParams>
+    ) -> Result<CallToolResult, ErrorData> {
+        let latitude = params.latitude;
+        let longitude = params.longitude;
+        let hours = params.hours.unwrap_or(24); // Default to 24 hours
+
+        let air_quality_data = self.api_client.get_air_quality(latitude, longitude, hours).await?;
+
+        let result = serde_json::to_string_pretty(&air_quality_data)
+            .map_err(|e| ErrorData::internal_error(format!("Failed to serialize result: {}", e), None))?;
+
+        let mut call_result = CallToolResult::success(vec![Content::text(result)]);
+        call_result.structured_content = Some(serde_json::to_value(&air_quality_data)
+            .map_err(|e| ErrorData::internal_error(format!("Failed to create structured content: {}", e), None))?);
+        
+        Ok(call_result)
+    }
+
+    #[tool(description = "Get historical weather data for a specific location and date range")]
+    async fn get_weather_history(
+        &self,
+        Parameters(params): Parameters<WeatherHistoryParams>
+    ) -> Result<CallToolResult, ErrorData> {
+        let latitude = params.latitude;
+        let longitude = params.longitude;
+        let start_date = &params.start_date;
+        let end_date = &params.end_date;
+
+        let weather_data = self.api_client.get_weather_history(latitude, longitude, start_date, end_date).await?;
+
+        let result = serde_json::to_string_pretty(&weather_data)
+            .map_err(|e| ErrorData::internal_error(format!("Failed to serialize result: {}", e), None))?;
+
+        let mut call_result = CallToolResult::success(vec![Content::text(result)]);
+        call_result.structured_content = Some(serde_json::to_value(&weather_data)
+            .map_err(|e| ErrorData::internal_error(format!("Failed to create structured content: {}", e), None))?);
         
         Ok(call_result)
     }

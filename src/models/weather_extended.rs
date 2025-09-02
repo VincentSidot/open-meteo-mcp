@@ -22,27 +22,52 @@ pub struct CurrentWeatherDetails {
     pub winddirection: f64,
     pub weathercode: i32,
     pub time: String,
-    pub is_day: i32,
-    pub temperature_2m: Option<f64>,
-    pub relativehumidity_2m: Option<f64>,
-    pub apparent_temperature: Option<f64>,
-    pub precipitation: Option<f64>,
-    pub rain: Option<f64>,
-    pub showers: Option<f64>,
-    pub snowfall: Option<f64>,
-    pub cloudcover: Option<f64>,
-    pub pressure_msl: Option<f64>,
-    pub surface_pressure: Option<f64>,
+    pub is_day: Option<i32>, // Made optional since it might not always be present
+    // Removed the extra fields that are not part of current_weather
 }
 
-/// Weather units for API response
+/// Weather units for hourly data
 #[derive(Debug, Deserialize, Serialize, Clone)]
-pub struct WeatherUnits {
+pub struct HourlyWeatherUnits {
     pub time: String,
     pub temperature_2m: String,
+    pub relativehumidity_2m: String,
+    pub apparent_temperature: String,
+    pub precipitation: String,
+    pub rain: String,
+    pub showers: String,
+    pub snowfall: String,
     pub weathercode: String,
+    pub pressure_msl: String,
+    pub surface_pressure: String,
+    pub cloudcover: String,
     pub windspeed_10m: String,
     pub winddirection_10m: String,
+}
+
+/// Weather units for daily data
+#[derive(Debug, Deserialize, Serialize, Clone)]
+pub struct DailyWeatherUnits {
+    pub time: String,
+    pub weathercode: String,
+    pub temperature_2m_max: String,
+    pub temperature_2m_min: String,
+    pub sunrise: String,
+    pub sunset: String,
+    pub precipitation_sum: String,
+    pub windspeed_10m_max: String,
+}
+
+/// Weather units for current weather data
+#[derive(Debug, Deserialize, Serialize, Clone)]
+pub struct CurrentWeatherUnits {
+    pub time: String,
+    pub interval: String,
+    pub temperature: String,
+    pub windspeed: String,
+    pub winddirection: String,
+    pub is_day: String,
+    pub weathercode: String,
 }
 
 /// Extended weather response with more fields
@@ -55,11 +80,12 @@ pub struct ExtendedWeatherResponse {
     pub timezone: String,
     pub timezone_abbreviation: String,
     pub elevation: f64,
+    pub current_weather_units: Option<CurrentWeatherUnits>,
     pub current_weather: Option<CurrentWeatherDetails>,
     pub hourly: Option<HourlyWeather>,
-    pub hourly_units: Option<WeatherUnits>,
+    pub hourly_units: Option<HourlyWeatherUnits>,
     pub daily: Option<DailyWeather>,
-    pub daily_units: Option<WeatherUnits>,
+    pub daily_units: Option<DailyWeatherUnits>,
 }
 
 /// Air quality data

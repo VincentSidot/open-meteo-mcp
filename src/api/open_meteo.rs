@@ -82,11 +82,18 @@ impl OpenMeteoClient {
         Ok(weather_data)
     }
 
-    pub async fn geocode_city(&self, city: &str, count: u32) -> Result<GeocodingResponse, ErrorData> {
-        let url = format!(
-            "https://geocoding-api.open-meteo.com/v1/search?name={}&count={}",
-            city, count
-        );
+    pub async fn geocode_city(&self, city: &str, count: u32, country_code: Option<String>) -> Result<GeocodingResponse, ErrorData> {
+        let url = if let Some(code) = country_code {
+            format!(
+                "https://geocoding-api.open-meteo.com/v1/search?name={}&count={}&countryCode={}",
+                city, count, code
+            )
+        } else {
+            format!(
+                "https://geocoding-api.open-meteo.com/v1/search?name={}&count={}",
+                city, count
+            )
+        };
 
         let response = self
             .client

@@ -15,3 +15,23 @@ chrono = { version = "0.4", features = ["serde"] }
 [[example]]
 name = "serde_example"
 path = "src/examples/serde_example.rs"
+
+[[example]]
+name = "test_geocoding_parsing"
+path = "src/examples/test_geocoding_parsing.rs"
+
+[[example]]
+name = "test_empty_geocoding"
+path = "src/examples/test_empty_geocoding.rs"
+
+[[example]]
+name = "test_api_client"
+path = "src/examples/test_api_client.rs"
+
+[[example]]
+name = "test_server_call"
+path = "src/examples/test_server_call.rs"
+
+[[example]]
+name = "test_updated_logic"
+path = "src/examples/test_updated_logic.rs"

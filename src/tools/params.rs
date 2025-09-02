@@ -25,4 +25,6 @@ pub struct GeocodingParams {
     pub city: String,
     #[schemars(description = "Number of results to return (default: 1, max: 10)", range(min = 1, max = 10))]
     pub count: Option<u32>,
+    #[schemars(description = "ISO-3166-1 alpha2 country code to filter results (e.g. 'US' for United States, 'DE' for Germany) (optional)")]
+    pub country_code: Option<String>,
 }
